@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'itf Qomra Arabic';
+  src: url('/fonts/ITFQOMRAARABIC-LIGHT.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'itf Qomra Arabic';
+  src: url('/fonts/ITFQOMRAARABIC-REGULAR.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'itf Qomra Arabic';
+  src: url('/fonts/ITFQOMRAARABIC-MEDIUM.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'itf Qomra Arabic';
+  src: url('/fonts/ITFQOMRAARABIC-BOLD.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'itf Qomra Arabic';
+  src: url('/fonts/ITFQOMRAARABIC-BLACK.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: 'itf Qomra Arabic', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* منع التكبير التلقائي على iOS Safari عند الكتابة في الحقول */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
