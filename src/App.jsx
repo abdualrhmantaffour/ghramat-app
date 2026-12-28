@@ -164,6 +164,16 @@ export default function App() {
     let activeZinakhaQuarters = 0;
     const activeZinakhaContributors = {};
     const studentsMap = {};
+    const exportStudentsList = useMemo(() => {
+      return [...stats.studentsList].sort((a, b) => {
+        const totalA = a.paid + a.owed;
+        const totalB = b.paid + b.owed;
+        if (totalB !== totalA) return totalB - totalA;
+        if (b.zinakha !== a.zinakha) return b.zinakha - a.zinakha;
+        return a.name.localeCompare(b.name, 'ar');
+      });
+    }, [stats.studentsList]);
+      
 
     // أولاً: إضافة كل الطلاب المسجلين رسمياً في قاعدة البيانات
     students.forEach((st) => {
@@ -1053,7 +1063,7 @@ export default function App() {
             </tr>
           </thead>
           <tbody>
-            {stats.studentsList.map((s, idx) => (
+            {exportStudentsList.map((s, idx) => (
               <tr key={s.name}>
                 <td className="border border-slate-300 px-3 py-2">{idx + 1}</td>
                 <td className="border border-slate-300 px-3 py-2 font-bold">{s.name}</td>
