@@ -61,6 +61,16 @@ const NAV_ITEMS = [
   { id: 'about', label: 'عن الموقع', icon: Info },
 ];
 
+function sortStudentsByFines(list) {
+  return [...list].sort((a, b) => {
+    const totalA = a.paid + a.owed;
+    const totalB = b.paid + b.owed;
+    if (totalB !== totalA) return totalB - totalA;
+    if (b.zinakha !== a.zinakha) return b.zinakha - a.zinakha;
+    return a.name.localeCompare(b.name, 'ar');
+  });
+}
+
 export default function App() {
   const [page, setPage] = useState(() => (window.location.hash === '#admin' ? 'admin' : 'home'));
   const [menuOpen, setMenuOpen] = useState(false);
@@ -137,15 +147,16 @@ export default function App() {
         unsubFines();
         unsubAzayem();
       };
-    } else {
-      const savedStudents = localStorage.getItem(STORAGE_STUDENTS_KEY);
-      const savedFines = localStorage.getItem(STORAGE_FINES_KEY);
-      const savedAzayem = localStorage.getItem(STORAGE_AZAYEM_KEY);
-      setStudents(savedStudents ? JSON.parse(savedStudents) : DEMO_STUDENTS);
-      setFines(savedFines ? JSON.parse(savedFines) : DEMO_FINES);
-      setAzayem(savedAzayem ? JSON.parse(savedAzayem) : []);
-      setLoading(false);
     }
+
+    const savedStudents = localStorage.getItem(STORAGE_STUDENTS_KEY);
+    const savedFines = localStorage.getItem(STORAGE_FINES_KEY);
+    const savedAzayem = localStorage.getItem(STORAGE_AZAYEM_KEY);
+    setStudents(savedStudents ? JSON.parse(savedStudents) : DEMO_STUDENTS);
+    setFines(savedFines ? JSON.parse(savedFines) : DEMO_FINES);
+    setAzayem(savedAzayem ? JSON.parse(savedAzayem) : []);
+    setLoading(false);
+    return undefined;
   }, []);
 
   // حفظ محلي عند الوضع التجريبي
@@ -164,25 +175,13 @@ export default function App() {
     let activeZinakhaQuarters = 0;
     const activeZinakhaContributors = {};
     const studentsMap = {};
-    const exportStudentsList = useMemo(() => {
-      return [...stats.studentsList].sort((a, b) => {
-        const totalA = a.paid + a.owed;
-        const totalB = b.paid + b.owed;
-        if (totalB !== totalA) return totalB - totalA;
-        if (b.zinakha !== a.zinakha) return b.zinakha - a.zinakha;
-        return a.name.localeCompare(b.name, 'ar');
-      });
-    }, [stats.studentsList]);
-      
 
-    // أولاً: إضافة كل الطلاب المسجلين رسمياً في قاعدة البيانات
     students.forEach((st) => {
       if (st?.name && !studentsMap[st.name]) {
         studentsMap[st.name] = { name: st.name, paid: 0, owed: 0, zinakha: 0, count: 0 };
       }
     });
 
-    // ثانياً: حساب الغرامات لكل طالب
     fines.forEach((f) => {
       if (!studentsMap[f.student]) {
         studentsMap[f.student] = { name: f.student, paid: 0, owed: 0, zinakha: 0, count: 0 };
@@ -234,6 +233,11 @@ export default function App() {
     };
   }, [students, fines]);
 
+  const exportStudentsList = useMemo(
+    () => sortStudentsByFines(stats.studentsList),
+    [stats.studentsList]
+  );
+
   const navigate = (target) => {
     setPage(target);
     setMenuOpen(false);
@@ -260,7 +264,6 @@ export default function App() {
     showToast('تم تسجيل الخروج');
   };
 
-  // إضافة طالب جديد لقائمة الصف
   const handleAddStudent = async (e) => {
     e.preventDefault();
     if (!isAdmin) return;
@@ -292,7 +295,6 @@ export default function App() {
     }
   };
 
-  // حذف طالب من القائمة المنسدلة
   const handleDeleteStudent = async (st) => {
     if (!isAdmin) return;
     if (!window.confirm(`حذف "${st.name}" من قائمة طلاب الصف؟ (لن تُحذف غراماته السابقة)`)) return;
@@ -923,7 +925,7 @@ export default function App() {
                       </select>
                       {students.length === 0 && (
                         <p className="text-[11px] text-amber-700 mt-1">
-                          أضف أسماء طلاب الصف أولاً من بطاقة "إدارة طلاب الصف".
+                          أضف أسماء طلاب الصف أولاً من بطاقة &quot;إدارة طلاب الصف&quot;.
                         </p>
                       )}
                     </div>
